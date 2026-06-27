@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Éditeur HTML/CSS/JS Minimaliste</title>
+    
+    <link rel="icon" type="image/png" href="logo.png">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/theme/darcula.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/xml/xml.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/javascript/javascript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/css/css.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/htmlmixed/htmlmixed.min.js"></script>
+
+    <style>
+        /* === Style Minimaliste Noir & Blanc avec Accent Rouge === */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden; /* Empêche la page entière de scroller */
+        }
+
+        /* En-tête */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 20px;
+            background-color: #0a0a0a;
+            border-bottom: 2px solid #6d001a;
+            height: 60px; /* Hauteur fixe pour l'en-tête */
+        }
+
+        h1 {
+            font-size: 1.2rem;
+            font-weight: 500;
+            letter-spacing: 1px;
+            color: #ffffff;
+        }
+
+        /* Bouton */
+        button {
+            background-color: #6d001a;
+            color: #ffffff;
+            border: none;
+            padding: 8px 18px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            border-radius: 3px;
+            font-weight: bold;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+        }
+
+        button:hover {
+            background-color: #8a0021;
+        }
+        
+        button:active {
+            transform: scale(0.95);
+        }
+
+        /* Conteneur Principal */
+        main {
+            display: flex;
+            height: calc(100vh - 60px); /* Prend exactement le reste de l'écran */
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .pane {
+            flex: 1;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden; /* Le contenu ne déborde pas de sa moitié */
+        }
+
+        /* Zone de code (Gauche) */
+        #editor-pane {
+            border-right: 2px solid #222222;
+        }
+
+        /* Surcharge de CodeMirror pour l'adapter et forcer son scroll interne */
+        .CodeMirror {
+            height: 100% !important;
+            font-size: 15px;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        /* === Personnalisation de la barre de défilement (Scrollbar) === */
+        ::-webkit-scrollbar {
+            width: 12px;
+            height: 12px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #111111; /* Fond très sombre */
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333333; /* Gris foncé par défaut */
+            border-radius: 2px;
+            border: 2px solid #111111; /* Petit espace autour */
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6d001a; /* Ton rouge au survol ! */
+        }
+
+        /* Zone d'aperçu (Droite) */
+        #preview-pane {
+            background-color: #ffffff;
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>ÉDITEUR WEB</h1>
+        <button id="btn-open-tab">Ouvrir dans un nouvel onglet</button>
+    </header>
+
+    <main>
+        <div id="editor-pane" class="pane">
+            <textarea id="code-editor"></textarea>
+        </div>
+        <div id="preview-pane" class="pane">
+            <iframe id="preview-frame"></iframe>
+        </div>
+    </main>
+
+    <script>
+        const codeTextarea = document.getElementById('code-editor');
+        const editor = CodeMirror.fromTextArea(codeTextarea, {
+            mode: 'htmlmixed',
+            theme: 'darcula',
+            lineNumbers: true,
+            indentUnit: 4,
+            tabSize: 4
+        });
+
+        const defaultCode = `<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <style>
+        body {
+            font-family: sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f4f4f4;
+        }
+        .box {
+            text-align: center;
+            padding: 2rem;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border-top: 5px solid #6d001a;
+        }
+        h1 { color: #333; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h1 id="titre">Bonjour le monde !</h1>
+        <p>Descends dans l'éditeur pour voir la barre de scroll.</p>
+    </div>
+
+    <script>
+        const titre = document.getElementById('titre');
+        let couleurs = ['#6d001a', '#000000', '#333333'];
+        
+        setInterval(() => {
+            let random = Math.floor(Math.random() * couleurs.length);
+            titre.style.color = couleurs[random];
+        }, 1500);
+    <\/script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+`;
+
+        editor.setValue(defaultCode);
+
+        const iframe = document.getElementById('preview-frame');
+
+        function updatePreview() {
+            const code = editor.getValue();
+            iframe.srcdoc = code;
+        }
+
+        editor.on('change', updatePreview);
+        updatePreview();
+
+        document.getElementById('btn-open-tab').addEventListener('click', () => {
+            const code = editor.getValue();
+            const newTab = window.open();
+            newTab.document.open();
+            newTab.document.write(code);
+            newTab.document.close();
+        });
+    </script>
+
+</body>
+</html>
